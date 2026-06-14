@@ -1,7 +1,6 @@
 from typing import Literal, Tuple
 from datasets import load_dataset, Dataset
-import pickle
-from pathlib import Path
+from common import resource_manager as rm
 
 
 def evaluate_checkworthy() -> Dataset:
@@ -91,7 +90,7 @@ def classify_evidence() -> Tuple[Dataset, Dataset, Dataset]:
             - Dataset: Test set
     """
 
-    dt = _load_data(f'{_classify_evidence_filename}')
+    dt = rm.load_resource(f'{_classify_evidence_filename}')
     if dt is not None:
 
         print('load by pickle')
@@ -119,28 +118,6 @@ def classify_evidence() -> Tuple[Dataset, Dataset, Dataset]:
     )
 
     print('save as pickle')
-    _save_data(main_dt, f'{_classify_evidence_filename}')
+    rm.save_resource(main_dt, f'{_classify_evidence_filename}')
 
     return main_dt['train'], main_dt['dev'], main_dt['test']
-
-
-_base_path = Path(__file__).resolve().parent.parent
-_resource_path = _base_path/'resource'
-
-def _load_data(filename: str):
-
-    try:
-
-        with open(f'{_resource_path}/{filename}', 'rb') as f:
-
-            return pickle.load(f)
-        
-    except FileNotFoundError:
-
-        return None
-    
-def _save_data(data, filename: str):
-
-    with open(f'{_resource_path}/{filename}', 'wb') as f:
-
-        pickle.dump(data, f)
