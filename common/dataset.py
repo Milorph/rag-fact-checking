@@ -1,6 +1,7 @@
 from typing import Literal, Tuple
 from datasets import load_dataset, Dataset
 import pickle
+from pathlib import Path
 
 
 def evaluate_checkworthy() -> Dataset:
@@ -93,6 +94,7 @@ def classify_evidence() -> Tuple[Dataset, Dataset, Dataset]:
     dt = _load_data(f'{_classify_evidence_filename}')
     if dt is not None:
 
+        print('load by pickle')
         return dt['train'], dt['dev'], dt['test']
     
     main_dt = load_dataset('mteb/fever')
@@ -122,7 +124,8 @@ def classify_evidence() -> Tuple[Dataset, Dataset, Dataset]:
     return main_dt['train'], main_dt['dev'], main_dt['test']
 
 
-_resource_path = 'resource'
+_base_path = Path(__file__).resolve().parent.parent
+_resource_path = _base_path/'resource'
 
 def _load_data(filename: str):
 
