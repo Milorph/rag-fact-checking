@@ -9,3 +9,9 @@
 │   └── part4/          # Part 4 - Aggregation
 └── README.md
 ```
+
+**Important:** Before execution, please run the following command in your terminal to set up the project environment:
+
+```bash
+pip install -e .
+```
