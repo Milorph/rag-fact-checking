@@ -22,3 +22,24 @@ print(snli)
 print(snli["train"][0])
 print(snli["validation"][0])
 print(snli["test"][0])
+
+#keep relevant features + check for any useless data
+
+keep_MNLI = ["premise", "hypothesis", "label", "genre"]
+mnli = mnli.select_columns(keep_MNLI)
+
+
+# label distribution per split
+for split in mnli:
+    print(split, Counter(mnli[split]["label"]))
+
+# count empty/missing text
+for split in mnli:
+    ds = mnli[split]
+    bad = sum(
+        1 for ex in ds
+        if not ex["premise"] or not ex["hypothesis"]
+        or not ex["premise"].strip() or not ex["hypothesis"].strip()
+    )
+    print(split, "empty premise/hypothesis:", bad)
+
