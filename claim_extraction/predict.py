@@ -1,6 +1,11 @@
-import joblib
+import sys
+from pathlib import Path
 
-model = joblib.load("model/logistic_regression_balanced.pkl")
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(PROJECT_ROOT))
+
+from common.resource_manager import load_resource
+model = load_resource("claim_extraction_model.p")
 
 label_map = {
     0: "Unimportant Factual Statement",
@@ -8,16 +13,21 @@ label_map = {
     2: "Non-factual Statement"
 }
 
-def extract_claim(sentence):
+def func_part1(sentence: str):
 
     label = int(model.predict([sentence])[0])
 
-    ## 1: checkworthy factual
-    if label != 1: 
-        return None
-
     return {
-        "claim": sentence,
-        "label": 1
+        "check_worthy": label == 1,
+        "label": label,
+        "label_name": label_map[label]
     }
     
+    
+## test
+
+if __name__ == "__main__":
+
+    sentence = "The inflation rate reached 20% last month."
+    result = func_part1(sentence)
+    print(result)
