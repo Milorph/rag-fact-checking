@@ -50,6 +50,7 @@ def _get_predictor() -> NLIPredictor:
 
 @dataclass
 class Relationship:
+    claim: str
     evidence: str
     relation: str
     score: float
@@ -63,6 +64,7 @@ def func_part3(input: str, evidence: Sequence[str]) -> List[Relationship]:
     rows = score_claim_evidence(predictor, claim=input, evidence=evidence)
     return [
         Relationship(
+            claim=input,
             evidence=row["evidence"],
             relation=_LABEL_TO_RELATION[row["label"]],
             score=row["probs"][row["label"]],
@@ -72,10 +74,20 @@ def func_part3(input: str, evidence: Sequence[str]) -> List[Relationship]:
 
 
 if __name__ == "__main__":
-    demo = func_part3(
-        "The Eiffel Tower is in Berlin.",
-        ["The Eiffel Tower is a wrought-iron lattice tower on the Champ de "
-         "Mars in Paris, France."],
-    )
-    for r in demo:
-        print(r)
+    test_cases = [
+        (
+            "The Eiffel Tower is in Berlin.",
+            ["The Eiffel Tower is a wrought-iron lattice tower on the Champ de "
+             "Mars in Paris, France."],
+        ),
+        (
+            "Donald Trump was a president of the United States.",
+            ["Yes, Donald Trump is a former President of the United States. He "
+             "served as the 45th president from January 20, 2017, to January "
+             "20, 2021, and again as the 47th president following his "
+             "subsequent election victory. "],
+        ),
+    ]
+    for claim, evidence in test_cases:
+        for r in func_part3(claim, evidence):
+            print(r)
