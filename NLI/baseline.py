@@ -1,15 +1,10 @@
-"""
+"""TF-IDF + Logistic Regression baseline.
 
-TF-IDF + Logistic Regression baseline.
+Just a floor to beat and a quick sanity check on the data/eval pipeline
+before trusting the transformer training loop.
 
-Purpose: give us a floor to beat and validate the data / evaluation
-pipeline before the transformer training loop is trusted.
-
-This wil be our documented data showing that our trained models
-perform significantly better than basic keyword matching or simple
-threshold rules
-
-
+Features: word 1-2 grams on `premise [SEP] hypothesis`, plus a small
+overlap-word count feature. Classifier: multinomial LogReg.
 """
 
 from __future__ import annotations
@@ -127,7 +122,8 @@ if __name__ == "__main__":
     import argparse
 
     ap = argparse.ArgumentParser()
-    ap.add_argument("--source", default="mnli", choices=["mnli", "anli", "snli", "fever", "mnli+anli"])
+    ap.add_argument("--source", default="mnli",
+                    choices=["mnli", "anli", "snli", "fever", "mnli+anli"])
     ap.add_argument("--max-train", type=int, default=100_000)
     ap.add_argument("--save", type=str, default=None)
     args = ap.parse_args()
