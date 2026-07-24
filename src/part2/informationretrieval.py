@@ -16,21 +16,21 @@ def information_retrieval(q: str, k: int):
     print(f'{len(search_result.evidence)} documents are fetched')
 
     features = pd.DataFrame({
-            'search_score': pd.Series(dtype='float'),
-            'search_rank': pd.Series(dtype='int'),
-            'title_overlap_ratio': pd.Series(dtype='float'),
-            'title_exact_match_count': pd.Series(dtype='int'),
-            'title_similarity': pd.Series(dtype='float'),
-            'title_entity_match_ratio': pd.Series(dtype='float'),
-            'title_number_date_match': pd.Series(dtype='int'),
-            'content_overlap_ratio': pd.Series(dtype='float'),
-            'content_exact_match_count': pd.Series(dtype='int'),
-            'content_similarity': pd.Series(dtype='float'),
-            'content_entity_match_ratio': pd.Series(dtype='float'),
-            'content_number_date_match': pd.Series(dtype='int')
-        })
+        'search_score': pd.Series(dtype='float'),
+        'search_rank': pd.Series(dtype='int'),
+        'title_overlap_ratio': pd.Series(dtype='float'),
+        'title_exact_match_count': pd.Series(dtype='int'),
+        'title_similarity': pd.Series(dtype='float'),
+        'title_entity_match_ratio': pd.Series(dtype='float'),
+        'title_number_date_match': pd.Series(dtype='int'),
+        'content_overlap_ratio': pd.Series(dtype='float'),
+        'content_exact_match_count': pd.Series(dtype='int'),
+        'content_similarity': pd.Series(dtype='float'),
+        'content_entity_match_ratio': pd.Series(dtype='float'),
+        'content_number_date_match': pd.Series(dtype='int')
+    })
 
-    results = [None]*len(search_result.evidence)
+    sentences = [None]*30
 
     print('start feature extraction')
     for idx, evidence in enumerate(search_result.evidence):
@@ -48,27 +48,22 @@ def information_retrieval(q: str, k: int):
             content_overlap_ratio, content_exact_match_count, content_similarity, content_entity_match_ratio, content_number_date_match
         ]
 
-        evidence_sentence = content_evidence_sentence if content_evidence_sentence is not None and len(content_evidence_sentence)>0 else title_evidence_sentence
-        results[idx] = _IR_Result(evidence.score, evidence_sentence)
+        sentences[idx] = content_evidence_sentence if content_evidence_sentence is not None and len(content_evidence_sentence)>0 else title_evidence_sentence
 
         print(f'\t {idx}/{len(search_result.evidence)} feature extraction done')
 
+    final = pd.DataFrame({
+        'sentence': pd.Series(dtype='str'),
+        'score': pd.Series(dtype='float')
+    })
+    final['sentence'] = sentences
+
     print('start prediction')
-    prediction = _lgb.predict(features)
+    final['score'] = _lgb.predict(features)
+    ranked = final.sort_values(by=['score'], ascending=False).reset_index(drop=True)
     print('prediction done')
 
-    true_idx = np.where(prediction==1)[0]
-    false_idx = np.where(prediction==0)[0]
-
-    true_results = [results[idx] for idx in true_idx]
-    false_results = [results[idx] for idx in false_idx]
-
-    true_sentences = [result.sentence.strip() for result in sorted(true_results, key=lambda x: x.score, reverse=True)]
-    false_sentences = [result.sentence.strip() for result in sorted(false_results, key=lambda x: x.score, reverse=True)]
-
-    total_sentences = true_sentences+false_sentences
-
-    return total_sentences[0:k]
+    return ranked['sentence'][0:k]
 
     
 class _IR_Result:
