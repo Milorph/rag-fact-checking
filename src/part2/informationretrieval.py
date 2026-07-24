@@ -1,4 +1,4 @@
-import searchengine as se
+from . import searchengine as se
 import pandas as pd
 import numpy as np
 from common import resource_manager
@@ -136,8 +136,3 @@ def _extract_features(query, evidence_content):
              evidence_char_cnt += char_cnt
 
     return evidence_sentence, word_overlap_ratio, exact_match_count, cosine_sim, entity_match_ratio, number_date_match
-
-
-
-
-print(information_retrieval(q='Nikolaj Coster-Waldau worked with the Fox Broadcasting Company.', k=5))
