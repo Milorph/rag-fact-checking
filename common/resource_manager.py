@@ -16,6 +16,12 @@ def load_resource(filename: str):
     except FileNotFoundError:
 
         return None
+
+def load_resources(filename_regex: str):
+
+    filenames = [p.name for p in Path(_resource_path).glob(filename_regex)]
+
+    return [load_resource(filename=filename) for filename in filenames]
     
 def save_resource(data, filename: str):
 
