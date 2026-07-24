@@ -129,3 +129,9 @@ def classify_evidence() -> Tuple[Dataset, Dataset, Dataset]:
     rm.save_resource(portable, f'{_classify_evidence_filename}')
 
     return main_dt['train'], main_dt['dev'], main_dt['test']
+
+def classify_evidence_with_answer() -> Tuple[Dataset, Dataset, Dataset]:
+
+    dt = load_dataset('kilt_tasks', 'fever')
+        
+    return dt['train'], dt['validation'], dt['test']

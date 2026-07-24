@@ -1,22 +1,27 @@
+from common import dataset
+
+from claim_extraction import predict as step1
+from src.part2 import informationretrieval as step2
+import predict as step3
 
 
-def main(input: str, k: int = 5) -> None:
+def pipeline(query: str, k: int = 5) -> None:
 
-    check_worthy = func_part1(input)
-    if not check_worthy:
+    result1 = step1.func_part1(query)
+    if result1 is None or not result1['check_worthy']:
 
         print('The claim is not check-worthy')
 
         return
 
-    evidence = func_part2(input, k)
+    evidence = step2.information_retrieval(q=query, k=k)
     if evidence is None or len(evidence) == 0:
 
         print('No evidence found')
         
         return
 
-    relationships = func_part3(input, evidence)
+    relationships = step3.func_part3(query, evidence)
 
     majority = len(evidence) // 2 + 1
 
