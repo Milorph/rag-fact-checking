@@ -1,9 +1,11 @@
+import os
 import requests, json
 from dataclasses import dataclass
 
 
 # Global variables
-__SEARCH_ENGINE_API = 'https://disown-washer-reggae.ngrok-free.dev/search'
+# override locally with: set SEARCH_ENGINE_API=https://your-tunnel.ngrok-free.dev/search
+__SEARCH_ENGINE_API = os.environ.get('SEARCH_ENGINE_API', 'https://disown-washer-reggae.ngrok-free.dev/search')
 
 
 # Classes
