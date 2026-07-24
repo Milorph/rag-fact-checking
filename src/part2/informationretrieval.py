@@ -13,6 +13,12 @@ def information_retrieval(q: str, k: int):
 
     print('start fetching documents from knowledged DB')
     search_result = se.search(q=q, k=30)
+    if search_result is None or not search_result.evidence:
+
+        print('search engine returned no results')
+
+        return None
+
     print(f'{len(search_result.evidence)} documents are fetched')
 
     features = pd.DataFrame({
@@ -63,7 +69,7 @@ def information_retrieval(q: str, k: int):
     ranked = final.sort_values(by=['score'], ascending=False).reset_index(drop=True)
     print('prediction done')
 
-    return ranked['sentence'][0:k]
+    return ranked['sentence'][0:k].tolist()
 
     
 class _IR_Result:

@@ -5,46 +5,47 @@ from src.part2 import informationretrieval as step2
 import predict as step3
 
 
-def pipeline(query: str, k: int = 5) -> None:
+def pipeline(query: str, k: int = 5) -> bool:
+
+    print(f'Claim: {query}')
 
     result1 = step1.func_part1(query)
     if result1 is None or not result1['check_worthy']:
 
         print('The claim is not check-worthy')
 
-        return
+        return False
 
     evidence = step2.information_retrieval(q=query, k=k)
     if evidence is None or len(evidence) == 0:
 
         print('No evidence found')
-        
-        return
+
+        return False
 
     relationships = step3.func_part3(query, evidence)
+
+    print('Relationships:')
+    for r in relationships:
+
+        print(f"\tEvidence: {r.evidence}")
+        print(f"\tRelation: {r.relation}, Score: {r.score}")
 
     majority = len(evidence) // 2 + 1
 
     supports = [r for r in relationships if r.relation == 'SUPPORTS']
+    refutes = [r for r in relationships if r.relation == 'REFUTES']
+
     if len(supports) >= majority:
 
-        print('SUPPORTS')
-        for support in supports:
+        print('Verdict: SUPPORTS')
 
-            print(f"\tEvidence: {support.evidence}, Score: {support.score}")
-        
-        return
+    elif len(refutes) >= majority:
 
-    refutes = [r for r in relationships if r.relation == 'REFUTES']
-    if len(refutes) >= majority:
+        print('Verdict: REFUTES')
 
-        print('REFUTES')
-        for refute in refutes:
+    else:
 
-            print(f"\tEvidence: {refute.evidence}, Score: {refute.score}")
+        print('Verdict: NOT ENOUGH EVIDENCE')
 
-        return
-
-    print('NOT ENOUGH EVIDENCE')
-
-    return
+    return True

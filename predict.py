@@ -50,6 +50,7 @@ def _get_predictor() -> NLIPredictor:
 
 @dataclass
 class Relationship:
+    claim: str
     evidence: str
     relation: str
     score: float
@@ -63,6 +64,7 @@ def func_part3(input: str, evidence: Sequence[str]) -> List[Relationship]:
     rows = score_claim_evidence(predictor, claim=input, evidence=evidence)
     return [
         Relationship(
+            claim=input,
             evidence=row["evidence"],
             relation=_LABEL_TO_RELATION[row["label"]],
             score=row["probs"][row["label"]],
