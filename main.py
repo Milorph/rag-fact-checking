@@ -29,11 +29,9 @@ def pipeline(query: str, k: int = 5) -> bool:
 
     relationships = step3.func_part3(query, evidence)
 
-    print('Relationships:')
-    for r in relationships:
+    for idx, r in enumerate(relationships):
 
-        print(f"\t\t[STEP3]:: Evidence: {r.evidence}")
-        print(f"\t\t[STEP3]:: Relation: {r.relation}, Score: {r.score}")
+        print(f"\t[STEP3]:: {idx+1}th Evidence - Relation: {r.relation:<20} Score: {r.score}\tEvidence: {r.evidence[:min(30, len(r.evidence))]+'...'}")
 
     # confidence-threshold aggregation: any evidence hitting >=0.9 on
     # SUPPORTS/REFUTES wins, highest of those breaks ties. beat a plain
