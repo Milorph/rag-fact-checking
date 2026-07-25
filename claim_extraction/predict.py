@@ -6,6 +6,7 @@ sys.path.insert(0, str(PROJECT_ROOT))
 
 from common.resource_manager import load_resource
 model = load_resource("claim_extraction_model.p")
+model2 = load_resource("claim_extraction_model2.p")
 
 label_map = {
     0: "Unimportant Factual Statement",
@@ -15,7 +16,7 @@ label_map = {
 
 def func_part1(sentence: str):
 
-    label = int(model.predict([sentence])[0])
+    label = int(model2.predict([sentence])[0])
 
     return {
         "check_worthy": label == 1,
