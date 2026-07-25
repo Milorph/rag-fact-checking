@@ -21,7 +21,7 @@ def pipeline(query: str, k: int = 5) -> bool:
     evidence = step2.information_retrieval(q=query, k=k)
     if evidence is None or len(evidence) == 0:
 
-        
+        print(f'\t[STEP2]:: No evidence found')
 
         return False
 
