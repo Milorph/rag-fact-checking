@@ -5,21 +5,26 @@ from common import resource_manager
 import spacy
 from sentence_transformers import SentenceTransformer
 from sklearn.metrics.pairwise import cosine_similarity
+import warnings
 
+
+warnings.filterwarnings('ignore', category=RuntimeWarning)
 
 _lgb = resource_manager.load_resource('lightgmb_final.p')
 
 def information_retrieval(q: str, k: int):
 
-    print('start fetching documents from knowledged DB')
+    # print('start fetching documents from knowledged DB')
     search_result = se.search(q=q, k=30)
     if search_result is None or not search_result.evidence:
 
-        print('search engine returned no results')
+        # print('search engine returned no results')
 
         return None
 
-    print(f'{len(search_result.evidence)} documents are fetched')
+    search_result_num = len(search_result.evidence)
+
+    # print(f'{len(search_result.evidence)} documents are fetched')
 
     features = pd.DataFrame({
         'search_score': pd.Series(dtype='float'),
@@ -36,9 +41,9 @@ def information_retrieval(q: str, k: int):
         'content_number_date_match': pd.Series(dtype='int')
     })
 
-    sentences = [None]*30
+    sentences = [None]*search_result_num
 
-    print('start feature extraction')
+    # print('start feature extraction')
     for idx, evidence in enumerate(search_result.evidence):
 
         title = evidence.content.wikipedia_title
@@ -56,7 +61,13 @@ def information_retrieval(q: str, k: int):
 
         sentences[idx] = content_evidence_sentence if content_evidence_sentence is not None and len(content_evidence_sentence)>0 else title_evidence_sentence
 
-        print(f'\t {idx}/{len(search_result.evidence)} feature extraction done')
+        done = '■'*idx
+        left = '□'*(search_result_num-idx)
+
+        print(f"\r\t[STEP2]:: Evidence check {done}{left}", end="")
+        # print(f'\t {idx}/{len(search_result.evidence)} feature extraction done')
+    
+    print(f"\r\t[STEP2]:: Evidence check {'■'*search_result_num}")
 
     final = pd.DataFrame({
         'sentence': pd.Series(dtype='str'),
@@ -64,10 +75,10 @@ def information_retrieval(q: str, k: int):
     })
     final['sentence'] = sentences
 
-    print('start prediction')
+    # print('start prediction')
     final['score'] = _lgb.predict(features)
     ranked = final.sort_values(by=['score'], ascending=False).reset_index(drop=True)
-    print('prediction done')
+    # print('prediction done')
 
     return ranked['sentence'][0:k].tolist()
 

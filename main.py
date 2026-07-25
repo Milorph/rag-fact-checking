@@ -12,24 +12,28 @@ def pipeline(query: str, k: int = 5) -> bool:
     result1 = step1.func_part1(query)
     if result1 is None or not result1['check_worthy']:
 
-        print('The claim is not check-worthy')
+        print('\t[STEP1]:: The claim is not check-worthy')
 
         return False
+
+    print('\t[STEP1]:: The claim is check-worthy')
 
     evidence = step2.information_retrieval(q=query, k=k)
     if evidence is None or len(evidence) == 0:
 
-        print('No evidence found')
+        
 
         return False
+
+    print(f'\t[STEP2]:: Top-{len(evidence)} evidence found')
 
     relationships = step3.func_part3(query, evidence)
 
     print('Relationships:')
     for r in relationships:
 
-        print(f"\tEvidence: {r.evidence}")
-        print(f"\tRelation: {r.relation}, Score: {r.score}")
+        print(f"\t\t[STEP3]:: Evidence: {r.evidence}")
+        print(f"\t\t[STEP3]:: Relation: {r.relation}, Score: {r.score}")
 
     # confidence-threshold aggregation: any evidence hitting >=0.9 on
     # SUPPORTS/REFUTES wins, highest of those breaks ties. beat a plain
@@ -43,10 +47,10 @@ def pipeline(query: str, k: int = 5) -> bool:
     if hits:
 
         best = max(hits, key=lambda r: r.score)
-        print(f'Verdict: {best.relation}')
+        print(f'\t[STEP4]:: Verdict: {best.relation}')
 
     else:
 
-        print('Verdict: NOT ENOUGH EVIDENCE')
+        print('\t[STEP4]:: Verdict: NOT ENOUGH EVIDENCE')
 
     return True
