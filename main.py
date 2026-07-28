@@ -1,11 +1,31 @@
-from common import dataset
-
 from claim_extraction import predict as step1
 from src.part2 import informationretrieval as step2
 import predict as step3
+from enum import Enum
 
 
-def pipeline(query: str, k: int = 5) -> bool:
+class Result(Enum):
+
+    NOT_CHECK_WORTHY = 1
+    NO_EVIDENCE = 2
+    SUPPORTS = 3
+    REFUTES = 4
+    NOT_ENOUGH_EVIDENCE = 5
+
+    def convert(input: str):
+
+        try:
+
+            return Result[input]
+
+        except:
+
+            return None
+
+        
+
+
+def pipeline(query: str, k: int = 5) -> Result:
 
     print(f'Claim: {query}')
 
@@ -14,7 +34,7 @@ def pipeline(query: str, k: int = 5) -> bool:
 
         print('\t[STEP1]:: The claim is not check-worthy')
 
-        return False
+        return Result.NOT_CHECK_WORTHY
 
     print('\t[STEP1]:: The claim is check-worthy')
 
@@ -23,7 +43,7 @@ def pipeline(query: str, k: int = 5) -> bool:
 
         print(f'\t[STEP2]:: No evidence found')
 
-        return False
+        return Result.NO_EVIDENCE
 
     print(f'\t[STEP2]:: Top-{len(evidence)} evidence found')
 
@@ -38,7 +58,7 @@ def pipeline(query: str, k: int = 5) -> bool:
     # majority-of-5 vote 85% vs 45% on a 20-claim FEVER sample using n = 5
     
     # You can change back to confidence threshold back to majority vote
-    CONFIDENCE_THRESHOLD = 0.9
+    CONFIDENCE_THRESHOLD = 0.8
 
     hits = [r for r in relationships if r.relation in ('SUPPORTS', 'REFUTES') and r.score >= CONFIDENCE_THRESHOLD]
 
@@ -47,8 +67,8 @@ def pipeline(query: str, k: int = 5) -> bool:
         best = max(hits, key=lambda r: r.score)
         print(f'\t[STEP4]:: Verdict: {best.relation}')
 
-    else:
+        return Result.convert(best.relation)
 
-        print('\t[STEP4]:: Verdict: NOT ENOUGH EVIDENCE')
+    print('\t[STEP4]:: Verdict: NOT ENOUGH EVIDENCE')
 
-    return True
+    return Result.NOT_ENOUGH_EVIDENCE
